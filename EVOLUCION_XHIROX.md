@@ -20,6 +20,19 @@ Este repositorio es una copia de Muun Wallet (Android, licencia MIT) rebautizada
 
 Ninguno de los tres se envía a ningún servidor: son preferencias locales.
 
+## Ícono y logo
+
+- **Ícono de la app**: `ic_launcher`, `ic_launcher_round` y `ic_launcher_foreground` en
+  todas las densidades (`mipmap-*`). Es una "X" con degradado azul→cian sobre fondo
+  azul noche, y `ic_launcher_background` ahora es `#0B0E14`.
+- **Logotipo**: se reemplazó `wordmark_blue_beta_big_top` en todas las densidades
+  (`drawable-*`), que es el que se usa en la pantalla de inicio y en las pantallas de
+  acción simple.
+- La pantalla de inicio ya no reproduce el logo animado de Muun: siempre muestra el
+  wordmark propio.
+
+Los originales están en el historial de git, por si quieres volver atrás.
+
 ## Lo que NO se tocó (a propósito)
 
 - `applicationId` sigue siendo `io.muun.apollo`. Cambiarlo rompe el plugin de Google

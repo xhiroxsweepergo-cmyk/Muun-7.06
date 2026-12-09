@@ -42,12 +42,8 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
 
     override fun initializeUi(view: View) {
         with(binding) {
-            if (argumentsBundle.getBoolean(ARG_SHOW_ANIMATION)) {
-                lottieView.setAnimation(R.raw.logo_animation)
-                lottieView.setMinFrame(40) // Small arbitrary correction to json exported animation
-            } else {
-                lottieView.setImageResource(R.drawable.wordmark_blue_beta_big_top)
-            }
+            // Evolución Xhirox AI: siempre mostramos el wordmark propio, sin el logo animado de Muun.
+            lottieView.setImageResource(R.drawable.wordmark_blue_beta_big_top)
 
             createWalletButton.setOnClickListener { onCreateWalletButtonClick() }
             recoverWalletButton.setOnClickListener { onRecoverWalletButtonClick() }
