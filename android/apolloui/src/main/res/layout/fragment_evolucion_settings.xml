@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:muun="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/evolucion_real_version"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="16dp"
+            android:paddingTop="16dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/text_secondary_color"
+            android:textSize="@dimen/muun_text_size_body"
+            tools:text="Versión real: 56.1" />
+
+        <io.muun.apollo.presentation.ui.view.MuunSettingItem
+            android:id="@+id/evolucion_country"
+            style="@style/settings_item"
+            muun:label="@string/evolucion_country" />
+
+        <View style="@style/settings_item_separator" />
+
+        <io.muun.apollo.presentation.ui.view.MuunSettingItem
+            android:id="@+id/evolucion_version"
+            style="@style/settings_item"
+            muun:label="@string/evolucion_version" />
+
+        <View style="@style/settings_item_separator" />
+
+        <io.muun.apollo.presentation.ui.view.MuunSettingItem
+            android:id="@+id/evolucion_device"
+            style="@style/settings_item"
+            muun:label="@string/evolucion_device_model" />
+
+        <View style="@style/settings_item_separator" />
+
+    </LinearLayout>
+</ScrollView>

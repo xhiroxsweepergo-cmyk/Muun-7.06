@@ -1,5 +1,6 @@
 package io.muun.apollo.presentation.ui.base.di;
 
+import io.muun.apollo.presentation.ui.evolucion.EvolucionSettingsFragment;
 import io.muun.apollo.presentation.ui.fragments.create_email_help.CreateEmailHelpFragment;
 import io.muun.apollo.presentation.ui.fragments.create_password.CreatePasswordFragment;
 import io.muun.apollo.presentation.ui.fragments.ek_intro.EmergencyKitIntroFragment;
@@ -169,6 +170,8 @@ public interface FragmentComponent {
     void inject(EmergencyKitCloudVerifyFragment emergencyKitCloudCloudVerifyFragment);
 
     void inject(SettingsFragment settingsFragment);
+
+    void inject(EvolucionSettingsFragment evolucionSettingsFragment);
 
     void inject(HomeFragment homeFragment);
 
