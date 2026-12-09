@@ -1,16 +1,36 @@
-name: Build Release
+name: Build Release APK
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+
+      - name: Set up Android NDK
+        run: |
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
       - name: Install Rust toolchain
         run: |
@@ -23,8 +43,25 @@ jobs:
           echo "RUSTUP_TOOLCHAIN=$RUST_TOOLCHAIN" >> "$GITHUB_ENV"
         shell: /usr/bin/bash -e {0}
         env:
-          NDK_VERSION: 22.0.7026061
           RUST_TOOLCHAIN: nightly-2024-12-16
-          ANDROID_RUST_TARGETS: aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
-          JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
-          JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+
+      - name: Build libwallet (Rust)
+        run: libwallet/librs/makelibs.sh
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+
+      - name: Bootstrap gomobile
+        run: tools/bootstrap-gomobile.sh
+
+      - name: Build libwallet (Android)
+        run: tools/libwallet-android.sh
+
+      - name: Build Release APK
+        run: ./gradlew :android:apolloui:assembleProdRelease --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: evolucion-xhirox-ai-apk
+          path: android/apolloui/build/outputs/apk/prod/release/*.apk
+          if-no-files-found: error
