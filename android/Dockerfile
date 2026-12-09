@@ -13,7 +13,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 RUN printf '#!/bin/sh\nexec trust extract --overwrite --format=java-cacerts --filter=ca-anchors --purpose=server-auth "%s/lib/security/cacerts"\n' "$JAVA_HOME" \
-        > /etc/ca-certificates/update.d/java-cacerts \
+    > /etc/ca-certificates/update.d/java-cacerts \
     && chmod +x /etc/ca-certificates/update.d/java-cacerts \
     && update-ca-certificates --fresh \
     && certs=$(openssl crl2pkcs7 -nocrl -certfile /etc/ssl/certs/ca-certificates.crt | openssl pkcs7 -print_certs -noout) \
@@ -62,9 +62,9 @@ ARG RUSTUP_TOOLCHAIN=nightly-2024-12-16
 ARG TARGETS="aarch64-unknown-linux-musl x86_64-unknown-linux-musl aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android"
 
 RUN sed -i \
-        -e 's|^mozilla/emSign_ECC_Root_CA_-_G3\.crt$|!&|' \
-        -e 's|^mozilla/Comodo_AAA_Services_root\.crt$|!&|' \
-        /etc/ca-certificates.conf \
+    -e 's|^mozilla/emSign_ECC_Root_CA_-_G3\.crt$|!&|' \
+    -e 's|^mozilla/Comodo_AAA_Services_root\.crt$|!&|' \
+    /etc/ca-certificates.conf \
     && update-ca-certificates --fresh \
     && certs=$(openssl crl2pkcs7 -nocrl -certfile /etc/ssl/certs/ca-certificates.crt | openssl pkcs7 -print_certs -noout) \
     && [ -n "$certs" ] \
@@ -92,20 +92,24 @@ WORKDIR /src
 COPY . /src
 COPY --from=librs_build /src/libwallet/librs/libs /src/libwallet/librs/libs
 
-# Build Android APK with detailed error output
-RUN set -eux; \
-    go version; \
-    java -version; \
-    echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME"; \
-    tools/bootstrap-gomobile.sh; \
-    (cd libwallet && go clean); \
-    ./gradlew :android:apolloui:clean; \
-    ./gradlew :android:libwallet:build :android:apolloui:assembleProdRelease --stacktrace
+RUN go version
+RUN java -version
+
+RUN echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" \
+    && test -d "$ANDROID_NDK_HOME"
+
+RUN tools/bootstrap-gomobile.sh
+
+RUN cd libwallet && go clean
+
+RUN ./gradlew :android:apolloui:clean
+
+RUN ./gradlew :android:libwallet:build --stacktrace
+
+RUN ./gradlew :android:apolloui:assembleProdRelease --stacktrace
 
 FROM scratch
 
-COPY --from=build /src/android/apolloui/build/outputs/apk/prod/release/apolloui-prod-arm64-v8a-release-unsigned.apk apolloui-prod-arm64-v8a-release-unsigned.apk
-COPY --from=build /src/android/apolloui/build/outputs/apk/prod/release/apolloui-prod-armeabi-v7a-release-unsigned.apk apolloui-prod-armeabi-v7a-release-unsigned.apk
-COPY --from=build /src/android/apolloui/build/outputs/apk/prod/release/apolloui-prod-x86-release-unsigned.apk apolloui-prod-x86-release-unsigned.apk
-COPY --from=build /src/android/apolloui/build/outputs/apk/prod/release/apolloui-prod-x86_64-release-unsigned.apk apolloui-prod-x86_64-release-unsigned.apk
+COPY --from=build /src/android/apolloui/build/outputs/apk/prod/release/*universal*.apk Evolucion-Xhirox-AI-Universal.apk
+
 COPY --from=build /src/android/apolloui/build/outputs/mapping/prodRelease/mapping.txt mapping.txt
