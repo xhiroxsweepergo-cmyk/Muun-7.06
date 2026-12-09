@@ -1,70 +1,55 @@
-
-name: Evolucion Xhirox AI - Android APK
+name: Build APK Evolucion Xhirox AI
 
 on:
   push:
-    branches:
-      - evolucion-xhirox-ai
-    tags:
-      - 'v*'
-
+    branches: [main, master]
+  pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  build-release:
-    name: Compilar APK Android
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
+  build:
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Liberar espacio
-        run: |
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
 
-      - name: Configurar Docker Buildx
-        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
         with:
-          buildkitd-flags: --debug
+          distribution: temurin
+          java-version: "17"
 
-      - name: Descargar código
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Configurar Gradle (cache)
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Crear carpeta de APK
-        run: mkdir -p apk
+      - name: Dar permisos a gradlew
+        run: chmod +x ./gradlew
 
-      - name: Compilar aplicación
-        uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f
-        with:
-          context: .
-          file: android/Dockerfile
-          outputs: type=local,dest=apk
-          no-cache: true
+      - name: Compilar APK (debug)
+        run: ./gradlew assembleDebug --stacktrace
 
-      - name: Mostrar archivos generados
-        if: always()
+      - name: Reunir los APK en la carpeta apk/
         run: |
-          echo "Archivos encontrados:"
-          find apk -maxdepth 3 -type f -print || true
+          mkdir -p apk
+          find . -name "*.apk" \
+            -not -path "./apk/*" \
+            -not -path "*/node_modules/*" \
+            -exec cp -v {} apk/ \;
+          echo "---- Contenido de apk/ ----"
+          ls -la apk/
+          if [ -z "$(ls -A apk/*.apk 2>/dev/null)" ]; then
+            echo "::error::La compilacion termino, pero no se genero ningun .apk"
+            exit 1
+          fi
 
-      - name: Guardar APK
-        if: success()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - name: Subir APK como artefacto
+        uses: actions/upload-artifact@v4
         with:
           name: Evolucion-Xhirox-AI-APK
           path: apk/**/*.apk
           if-no-files-found: error
           retention-days: 30
-
-      - name: Guardar archivo mapping
-        if: success()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: Evolucion-Xhirox-AI-Mapping
-          path: apk/**/mapping.txt
-          if-no-files-found: warn
-          retention-days: 30
+          compression-level: 6
+          overwrite: false
+          include-hidden-files: false
