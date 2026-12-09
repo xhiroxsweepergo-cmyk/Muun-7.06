@@ -39,7 +39,9 @@ jobs:
             aarch64-linux-android \
             armv7-linux-androideabi \
             i686-linux-android \
-            x86_64-linux-android
+            x86_64-linux-android \
+            aarch64-unknown-linux-musl \
+            x86_64-unknown-linux-musl
           echo "RUSTUP_TOOLCHAIN=$RUST_TOOLCHAIN" >> "$GITHUB_ENV"
         shell: /usr/bin/bash -e {0}
         env:
