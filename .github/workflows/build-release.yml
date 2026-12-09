@@ -1,16 +1,30 @@
-- name: Install Rust toolchain
-  run: |
-    rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
-    rustup target add --toolchain "$RUST_TOOLCHAIN" \
-      aarch64-linux-android \
-      armv7-linux-androideabi \
-      i686-linux-android \
-      x86_64-linux-android
-    echo "RUSTUP_TOOLCHAIN=$RUST_TOOLCHAIN" >> "$GITHUB_ENV"
-  shell: /usr/bin/bash -e {0}
-  env:
-    NDK_VERSION: 22.0.7026061
-    RUST_TOOLCHAIN: nightly-2024-12-16
-    ANDROID_RUST_TARGETS: aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
-    JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
-    JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+name: Build Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup target add --toolchain "$RUST_TOOLCHAIN" \
+            aarch64-linux-android \
+            armv7-linux-androideabi \
+            i686-linux-android \
+            x86_64-linux-android
+          echo "RUSTUP_TOOLCHAIN=$RUST_TOOLCHAIN" >> "$GITHUB_ENV"
+        shell: /usr/bin/bash -e {0}
+        env:
+          NDK_VERSION: 22.0.7026061
+          RUST_TOOLCHAIN: nightly-2024-12-16
+          ANDROID_RUST_TARGETS: aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+          JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+          JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
