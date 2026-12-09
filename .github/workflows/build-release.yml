@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
       - name: Checkout del repositorio
@@ -20,14 +21,35 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # libwallet (Go) exige Go 1.24+; la version se lee de libwallet/go.mod
+      - name: Configurar Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: libwallet/go.mod
+          cache-dependency-path: libwallet/go.sum
+
+      - name: Instalar SDK 36 y NDK de Android
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
       - name: Configurar Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Dar permisos a gradlew
-        run: chmod +x ./gradlew
+      - name: Dar permisos a gradlew y al script de libwallet
+        run: chmod +x ./gradlew tools/*.sh
 
-      - name: Compilar APK (debug)
-        run: ./gradlew assembleDebug --stacktrace
+      # Paso aparte para ver el error real de Go/gomobile si falla
+      - name: Compilar libwallet (Go + gomobile)
+        run: |
+          go version
+          echo "NDK: $ANDROID_NDK_HOME"
+          ./tools/libwallet-android.sh
+
+      - name: Compilar APK (flavor prod, debug)
+        run: ./gradlew :android:apolloui:assembleProdDebug --stacktrace --console=plain
 
       - name: Reunir los APK en la carpeta apk/
         run: |
