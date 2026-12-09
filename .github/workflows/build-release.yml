@@ -1,65 +1,70 @@
 
-name: build-release
+name: Evolucion Xhirox AI - Android APK
 
 on:
   push:
+    branches:
+      - evolucion-xhirox-ai
     tags:
       - 'v*'
+
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build-release:
+    name: Compilar APK Android
     runs-on: ubuntu-24.04
+    timeout-minutes: 180
 
     steps:
-      - name: Free disk space
+      - name: Liberar espacio
         run: |
           sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /usr/local/lib/android
           sudo rm -rf /opt/ghc
           sudo rm -rf /opt/hostedtoolcache/CodeQL
 
-      - name: Set up Docker Buildx
+      - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd
         with:
           buildkitd-flags: --debug
 
-      - name: Checkout
+      - name: Descargar código
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          fetch-depth: 0
 
-      - name: Create output directory
+      - name: Crear carpeta de APK
         run: mkdir -p apk
 
-      - name: Build Universal APK
+      - name: Compilar aplicación
         uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f
-        env:
-          BUILDKIT_PROGRESS: plain
         with:
           context: .
           file: android/Dockerfile
-          platforms: linux/amd64
           outputs: type=local,dest=apk
+          no-cache: true
 
-      - name: Verify APK
+      - name: Mostrar archivos generados
+        if: always()
         run: |
-          echo "Checking universal APK..."
-          ls -lh apk/
-          test -f apk/Evolucion-Xhirox-AI-Universal.apk
+          echo "Archivos encontrados:"
+          find apk -maxdepth 3 -type f -print || true
 
-      - name: Upload Universal APK
+      - name: Guardar APK
+        if: success()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: Evolucion-Xhirox-AI-Universal
-          path: apk/Evolucion-Xhirox-AI-Universal.apk
+          name: Evolucion-Xhirox-AI-APK
+          path: apk/**/*.apk
           if-no-files-found: error
+          retention-days: 30
 
-      - name: Upload mapping
+      - name: Guardar archivo mapping
+        if: success()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: Evolucion-Xhirox-AI-Mapping
-          path: apk/mapping.txt
+          path: apk/**/mapping.txt
           if-no-files-found: warn
+          retention-days: 30
