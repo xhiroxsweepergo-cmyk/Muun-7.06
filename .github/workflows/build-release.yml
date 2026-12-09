@@ -34,7 +34,7 @@ jobs:
       - name: Create output directory
         run: mkdir -p apk
 
-      - name: Build Android APK
+      - name: Build Universal APK
         uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f
         env:
           BUILDKIT_PROGRESS: plain
@@ -44,18 +44,17 @@ jobs:
           platforms: linux/amd64
           outputs: type=local,dest=apk
 
-      - name: List generated files
+      - name: Verify APK
         run: |
-          echo "Generated APK files:"
-          find apk -maxdepth 1 -type f -print
-          echo "Checking APK files..."
-          ls -lh apk/*.apk
+          echo "Checking universal APK..."
+          ls -lh apk/
+          test -f apk/Evolucion-Xhirox-AI-Universal.apk
 
-      - name: Upload APK
+      - name: Upload Universal APK
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: Evolucion-Xhirox-AI-APK
-          path: apk/*.apk
+          name: Evolucion-Xhirox-AI-Universal
+          path: apk/Evolucion-Xhirox-AI-Universal.apk
           if-no-files-found: error
 
       - name: Upload mapping
