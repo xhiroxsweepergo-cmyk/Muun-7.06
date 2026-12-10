@@ -36,21 +36,19 @@ jobs:
         run: |
           rustup toolchain install nightly-2024-12-16 --profile minimal
           rustup override set nightly-2024-12-16
+          rustup target add --toolchain nightly-2024-12-16 \
+            aarch64-linux-android \
+            armv7-linux-androideabi \
+            i686-linux-android \
+            x86_64-linux-android
 
-      - name: Ensure musl targets on active toolchain
-        run: |
-          # Sin --toolchain: rustup lo instala en el toolchain activo actual
-          rustup target add i686-unknown-linux-musl
-          rustup target add aarch64-unknown-linux-musl
-          rustup target add x86_64-unknown-linux-musl
-          # Verificación rápida
-          rustup target list --installed | grep musl
-
-      - name: Build libwallet (Rust) without Docker
+      - name: Build libwallet (Rust) for Android only
         run: libwallet/librs/makelibs.sh
         env:
           USE_HOST_CARGO: "true"
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          # Clave: limitar TARGETS solo a Android, evitar compilar macOS/iOS
+          TARGETS: "aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android"
 
       - name: Bootstrap gomobile
         run: tools/bootstrap-gomobile.sh
