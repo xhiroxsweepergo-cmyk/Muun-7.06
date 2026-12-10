@@ -7,6 +7,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
 
 jobs:
   build:
@@ -57,10 +58,15 @@ jobs:
 
       - name: Patch signingConfig to debug for CI
         run: |
-          sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/' android/apolloui/build.gradle || true
+          # Reemplazo directo en el archivo de Gradle
+          sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/' android/apolloui/build.gradle
+          # Si el patrón anterior no existe, forzar la línea dentro del bloque release
+          if ! grep -q "signingConfig signingConfigs.debug" android/apolloui/build.gradle; then
+            sed -i '/release {/a\            signingConfig signingConfigs.debug' android/apolloui/build.gradle
+          fi
 
       - name: Build Release APK
-        run: ./gradlew :android:apolloui:assembleProdRelease --stacktrace
+        run: ./gradlew :android:apolloui:assembleProdRelease --stacktrace --warning-mode all
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
