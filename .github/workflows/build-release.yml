@@ -32,23 +32,24 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
-      - name: Install Rust toolchain from rust-toolchain.toml
+      - name: Install Rust via rust-toolchain.toml
         run: |
-          # Paso clave: dejar que rust-toolchain.toml decida la versión y ejecutar la instalación real
-          rustup toolchain install --no-self-update
-          # Verificar el toolchain activo y los targets ya instalados
+          # Ejecutar directamente en el directorio del proyecto, rustup leerá automáticamente rust-toolchain.toml
+          # e instalará el toolchain especificado en él (si aún no está instalado)
           rustup show
           rustup target list --installed
 
-      - name: Ensure Android targets are installed
+      - name: Add targets to the ACTIVE toolchain (critical step)
         run: |
-          # Añadir targets de Android al toolchain activo (sin especificar --toolchain, usa el activo por defecto)
-          rustup target add \
-            aarch64-linux-android \
-            armv7-linux-androideabi \
-            i686-linux-android \
-            x86_64-linux-android
-          # Confirmar que los targets se han instalado
+          # Paso clave: sin --toolchain, rustup instalará el target en el toolchain "activo" actual
+          # Este toolchain activo es determinado por rust-toolchain.toml del directorio del proyecto,
+          # no por el toolchain que instalamos manualmente antes
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+          rustup target add aarch64-unknown-linux-musl
+          
+          # Verificación: confirmar que los targets ya están instalados en el toolchain activo
+          echo "=== Toolchain activo y targets instalados ==="
+          rustup show
           rustup target list --installed
 
       - name: Build libwallet (Rust)
