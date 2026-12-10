@@ -47,7 +47,6 @@ jobs:
         env:
           USE_HOST_CARGO: "true"
           ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
-          # Clave: limitar TARGETS solo a Android, evitar compilar macOS/iOS
           TARGETS: "aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android"
 
       - name: Bootstrap gomobile
@@ -55,6 +54,10 @@ jobs:
 
       - name: Build libwallet (Android)
         run: tools/libwallet-android.sh
+
+      - name: Patch signingConfig to debug for CI
+        run: |
+          sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/' android/apolloui/build.gradle || true
 
       - name: Build Release APK
         run: ./gradlew :android:apolloui:assembleProdRelease --stacktrace
