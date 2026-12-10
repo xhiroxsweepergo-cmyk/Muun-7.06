@@ -164,6 +164,11 @@
                     android:visibility="gone"
                     style="@style/settings_item" />
 
+            <io.muun.apollo.presentation.ui.view.MuunSettingItem
+                    android:id="@+id/settings_evolucion"
+                    muun:label="@string/evolucion_settings_entry"
+                    style="@style/settings_item" />
+
         </LinearLayout>
 
         <View style="@style/settings_item_separator"/>

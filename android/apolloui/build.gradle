@@ -272,7 +272,7 @@ android {
 
         prod {
             // naming
-            resValue "string", "app_name", "Muun"
+            resValue "string", "app_name", "Evolución Xhirox AI"
 
             // external link configuration
             configExternalLinks(owner, "muun.com")

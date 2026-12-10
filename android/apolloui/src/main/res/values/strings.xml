@@ -1426,6 +1426,17 @@
     <string name="settings_lightning">Lightning Network</string>
     <string name="settings_bitcoin">Bitcoin Network</string>
     <string name="settings_diagnostic">Diagnostic Mode</string>
+    <string name="evolucion_settings_entry">Evolución Xhirox AI</string>
+    <string name="evolucion_settings_title">Evolución Xhirox AI</string>
+    <string name="evolucion_country">Country</string>
+    <string name="evolucion_version">Muun version shown</string>
+    <string name="evolucion_version_hint">e.g. 56.1</string>
+    <string name="evolucion_device_model">Phone model shown</string>
+    <string name="evolucion_device_model_hint">e.g. Pixel 8 Pro</string>
+    <string name="evolucion_not_set">Not set</string>
+    <string name="evolucion_real_version">Real version: %1$s</string>
+    <string name="evolucion_save">Save</string>
+    <string name="evolucion_cancel">Cancel</string>
     <string name="dark_mode">Appearance</string>
     <string name="dark_mode_dark">Dark mode</string>
     <string name="dark_mode_light">Light mode</string>

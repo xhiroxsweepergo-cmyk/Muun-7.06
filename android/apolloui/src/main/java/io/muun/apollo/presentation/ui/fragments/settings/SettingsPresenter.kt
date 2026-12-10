@@ -33,6 +33,7 @@ import io.muun.apollo.presentation.ui.activity.extension.MuunDialog
 import io.muun.apollo.presentation.ui.base.ParentPresenter
 import io.muun.apollo.presentation.ui.base.SingleFragmentPresenter
 import io.muun.apollo.presentation.ui.base.di.PerFragment
+import io.muun.apollo.presentation.ui.evolucion.EvolucionSettingsFragment
 import io.muun.apollo.presentation.ui.settings.bitcoin.BitcoinSettingsFragment
 import io.muun.apollo.presentation.ui.settings.flags.DisableFeatureFlagsFragment
 import io.muun.apollo.presentation.ui.settings.lightning.LightningSettingsFragment
@@ -275,6 +276,10 @@ class SettingsPresenter @Inject constructor(
 
     fun navigateToBitcoinSettings() {
         navigator.navigateToFragment(context, BitcoinSettingsFragment::class.java)
+    }
+
+    fun navigateToEvolucionSettings() {
+        navigator.navigateToFragment(context, EvolucionSettingsFragment::class.java)
     }
 
     fun navigateToDisableFeatureFlags() {
