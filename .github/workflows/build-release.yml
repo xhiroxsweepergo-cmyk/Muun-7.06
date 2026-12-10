@@ -25,6 +25,8 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      JAVA_TOOL_OPTIONS: "--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED"
 
     steps:
       - name: Checkout repository
