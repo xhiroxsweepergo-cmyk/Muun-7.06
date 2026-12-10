@@ -1,77 +1,69 @@
-name: Build APK Evolucion Xhirox AI
+name: Build Release APK
 
 on:
   push:
-    branches: [main, master]
-  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
 
     steps:
-      - name: Checkout del repositorio
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17
+      - name: Set up JDK 11
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '11'
 
-      # libwallet (Go) exige Go 1.24+; la version se lee de libwallet/go.mod
-      - name: Configurar Go
+      - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: libwallet/go.mod
-          cache-dependency-path: libwallet/go.sum
+          go-version: '1.24.x'
 
-      - name: Instalar SDK 36 y NDK de Android
+      - name: Set up Android NDK
         run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
-      - name: Configurar Gradle (cache)
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Dar permisos a gradlew y al script de libwallet
-        run: chmod +x ./gradlew tools/*.sh
-
-      # Paso aparte para ver el error real de Go/gomobile si falla
-      - name: Compilar libwallet (Go + gomobile)
+      - name: Install Rust toolchain
         run: |
-          go version
-          echo "NDK: $ANDROID_NDK_HOME"
-          ./tools/libwallet-android.sh
+          rustup toolchain install nightly-2024-12-16 --profile minimal
+          rustup override set nightly-2024-12-16
+          # Instalar todos los targets necesarios, incluyendo musl
+          rustup target add --toolchain nightly-2024-12-16 \
+            aarch64-unknown-linux-musl \
+            x86_64-unknown-linux-musl \
+            aarch64-linux-android \
+            armv7-linux-androideabi \
+            i686-linux-android \
+            x86_64-linux-android
 
-      - name: Compilar APK (flavor prod, debug)
-        run: ./gradlew :android:apolloui:assembleProdDebug --stacktrace --console=plain
+      - name: Build libwallet (Rust) without Docker
+        run: libwallet/librs/makelibs.sh
+        env:
+          # Clave: usar directamente el cargo del runner, sin docker run
+          USE_HOST_CARGO: "true"
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
 
-      - name: Reunir los APK en la carpeta apk/
-        run: |
-          mkdir -p apk
-          find . -name "*.apk" \
-            -not -path "./apk/*" \
-            -not -path "*/node_modules/*" \
-            -exec cp -v {} apk/ \;
-          echo "---- Contenido de apk/ ----"
-          ls -la apk/
-          if [ -z "$(ls -A apk/*.apk 2>/dev/null)" ]; then
-            echo "::error::La compilacion termino, pero no se genero ningun .apk"
-            exit 1
-          fi
+      - name: Bootstrap gomobile
+        run: tools/bootstrap-gomobile.sh
 
-      - name: Subir APK como artefacto
+      - name: Build libwallet (Android)
+        run: tools/libwallet-android.sh
+
+      - name: Build Release APK
+        run: ./gradlew :android:apolloui:assembleProdRelease --stacktrace
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Evolucion-Xhirox-AI-APK
-          path: apk/**/*.apk
+          name: evolucion-xhirox-ai-apk
+          path: android/apolloui/build/outputs/apk/prod/release/*.apk
           if-no-files-found: error
-          retention-days: 30
-          compression-level: 6
-          overwrite: false
-          include-hidden-files: false
