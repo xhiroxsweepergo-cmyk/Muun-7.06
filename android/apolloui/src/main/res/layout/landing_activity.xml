@@ -11,6 +11,60 @@
             android:paddingEnd="16dp"
             android:paddingStart="16dp">
 
+        <!-- ========================================== -->
+        <!-- BARRA SUPERIOR PERSONALIZADA XHIROX        -->
+        <!-- ========================================== -->
+        <LinearLayout
+                android:id="@+id/barraSuperiorXhirox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                android:gravity="center_vertical"
+                android:background="#1E1E1E"
+                android:elevation="4dp"
+                android:layout_marginTop="16dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+            <!-- 1. Selector de Versión de Muun -->
+            <Spinner
+                    android:id="@+id/spinnerVersionMuun"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="#FFFFFF" />
+
+            <!-- 2. Selector de Marca de Teléfono -->
+            <Spinner
+                    android:id="@+id/spinnerMarcaTelefono"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="#FFFFFF" />
+
+            <!-- 3. Selector de País -->
+            <Spinner
+                    android:id="@+id/spinnerPais"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="#FFFFFF" />
+
+            <!-- Texto para mostrar la IP -->
+            <TextView
+                    android:id="@+id/txtIP"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="IP: ..."
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:layout_marginStart="8dp" />
+        </LinearLayout>
+        <!-- ========================================== -->
+
+        <!-- LOGO ANIMADO (Modificado para que quede debajo de la barra) -->
         <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/lottie_view"
                 android:layout_width="wrap_content"
@@ -21,7 +75,7 @@
                 android:layout_marginBottom="16dp"
                 app:lottie_autoPlay="true"
                 app:layout_constraintVertical_chainStyle="packed"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/barraSuperiorXhirox"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintBottom_toTopOf="@id/explanation"
                 app:layout_constraintEnd_toEndOf="parent" />
