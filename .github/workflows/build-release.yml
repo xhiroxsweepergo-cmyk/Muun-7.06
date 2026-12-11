@@ -7,6 +7,11 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # Configuración clave para manejar los límites de Maven Central (429)
+  GRADLE_OPTS: >-
+    -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false
+    -Dorg.gradle.internal.repository.max.retries=6
+    -Dorg.gradle.internal.repository.initial.backoff=5000
 
 jobs:
   build:
@@ -64,13 +69,39 @@ jobs:
 
       - name: Configure gradle.properties for AndroidX and Icepick
         run: |
-          # Crea o sobrescribe gradle.properties con todas las propiedades necesarias
           cat > gradle.properties <<EOF
           # AndroidX es obligatorio para el plugin Safe Args
           android.useAndroidX=true
           android.enableJetifier=true
           # Argumentos para que Icepick (kapt) funcione en JDK 17
           org.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED
+          EOF
+
+      - name: Redirect Maven Central to Google mirror
+        run: |
+          # Crea un script de inicialización de Gradle que redirige las descargas
+          # de Maven Central al espejo de Google para evitar los errores 429.
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/maven-central-mirror.gradle <<'EOF'
+          def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+              buildscript {
+                  repositories {
+                      all { ArtifactRepository repo ->
+                          if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('repo.maven.apache.org/maven2')) {
+                              repo.url = mirrorUrl
+                          }
+                      }
+                  }
+              }
+              repositories {
+                  all { ArtifactRepository repo ->
+                      if (repo instanceof MavenArtifactRepository && repo.url.toString().contains('repo.maven.apache.org/maven2')) {
+                          repo.url = mirrorUrl
+                      }
+                  }
+              }
+          }
           EOF
 
       - name: Build Release APK
