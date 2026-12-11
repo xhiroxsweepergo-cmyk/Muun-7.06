@@ -71,7 +71,6 @@ jobs:
           cat > gradle.properties <<EOF
           android.useAndroidX=true
           android.enableJetifier=true
-          # Forzar a KAPT a usar aislamiento de proceso para que kaptProcessJvmArgs se apliquen
           kapt.workers.isolation=process
           org.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false
           EOF
