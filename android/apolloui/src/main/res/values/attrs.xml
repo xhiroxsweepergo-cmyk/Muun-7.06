@@ -2,6 +2,19 @@
 <resources>
     <declare-styleable name="MuunHeader">
         <attr name="elevated" format="boolean" />
+        <attr name="titleTextAppearance" />
+    </declare-styleable>
+
+    <declare-styleable name="MuunInfoBox">
+        <attr name="title" />
+    </declare-styleable>
+
+    <declare-styleable name="MuunSaveOption">
+        <attr name="title" />
+    </declare-styleable>
+
+    <declare-styleable name="NoticeBanner">
+        <attr name="tint" />
     </declare-styleable>
 
     <declare-styleable name="MuunDetailItem">
