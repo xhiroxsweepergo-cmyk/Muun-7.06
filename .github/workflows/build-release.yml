@@ -7,7 +7,6 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
 
 jobs:
   build:
@@ -62,6 +61,11 @@ jobs:
           if ! grep -q "signingConfig signingConfigs.debug" android/apolloui/build.gradle; then
             sed -i '/release {/a\            signingConfig signingConfigs.debug' android/apolloui/build.gradle
           fi
+
+      - name: Fix Icepick kapt JDK 17 module access
+        run: |
+          # Escribe los argumentos JVM necesarios para que Icepick pueda acceder a los paquetes internos de javac
+          echo "org.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED" > gradle.properties
 
       - name: Build Release APK
         run: ./gradlew :android:apolloui:assembleProdRelease --stacktrace
