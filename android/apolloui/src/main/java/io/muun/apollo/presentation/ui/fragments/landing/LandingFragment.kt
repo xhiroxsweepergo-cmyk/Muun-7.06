@@ -4,10 +4,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import androidx.viewbinding.ViewBinding
 import io.muun.apollo.R
 import io.muun.apollo.databinding.LandingActivityBinding
 import io.muun.apollo.presentation.ui.base.SingleFragment
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 
 class LandingFragment : SingleFragment<LandingPresenter>() {
 
@@ -47,6 +53,9 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
 
             createWalletButton.setOnClickListener { onCreateWalletButtonClick() }
             recoverWalletButton.setOnClickListener { onRecoverWalletButtonClick() }
+
+            // --- INICIALIZACIÓN DE LA BARRA SUPERIOR XHIROX ---
+            setupSpinners()
         }
     }
 
@@ -67,5 +76,84 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
 
     override fun setUpHeader() {
         parentActivity.header.clear()
+    }
+
+    // =========================================================
+    // LÓGICA DE LA BARRA SUPERIOR (VERSIONES, MARCAS, PAÍS E IP)
+    // =========================================================
+
+    private fun setupSpinners() {
+        // 1. Versiones de Muun
+        val versiones = arrayOf("v1.0", "v1.1", "v2.0", "v3.0", "v4.0", "v5.0", "v6.0", "7.06", "v2026")
+        binding.spinnerVersionMuun.adapter = ArrayAdapter(
+            requireContext(), 
+            android.R.layout.simple_spinner_dropdown_item, 
+            versiones
+        )
+
+        // 2. Marcas de teléfonos
+        val marcas = arrayOf("Samsung", "Apple", "Xiaomi", "Motorola", "Huawei", "Google", "OnePlus", "Oppo", "Vivo", "Realme", "Nokia")
+        binding.spinnerMarcaTelefono.adapter = ArrayAdapter(
+            requireContext(), 
+            android.R.layout.simple_spinner_dropdown_item, 
+            marcas
+        )
+
+        // 3. Países
+        val paises = arrayOf("Seleccionar País", "Argentina", "España", "México", "Colombia", "Chile", "EE.UU.", "Brasil", "Japón")
+        binding.spinnerPais.adapter = ArrayAdapter(
+            requireContext(), 
+            android.R.layout.simple_spinner_dropdown_item, 
+            paises
+        )
+
+        // Evento al seleccionar un país
+        binding.spinnerPais.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                if (position > 0) {
+                    obtenerIP(paises[position])
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+
+        // Consultar IP inicial al abrir la pantalla
+        obtenerIP("Local")
+    }
+
+    private fun obtenerIP(paisSeleccionado: String) {
+        binding.txtIP.text = "IP: Cargando..."
+        
+        thread {
+            try {
+                val url = URL("http://ip-api.com/json")
+                val connection = url.openConnection() as HttpURLConnection
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 5000
+                connection.readTimeout = 5000
+
+                val response = connection.inputStream.bufferedReader().readText()
+                val jsonObject = JSONObject(response)
+                val ipReal = jsonObject.getString("query")
+                val paisReal = jsonObject.getString("country")
+
+                // Usamos activity?.runOnUiThread porque estamos en un Fragment
+                activity?.runOnUiThread {
+                    if (isAdded) { // Verificamos que el Fragment siga vivo
+                        if (paisSeleccionado == "Local") {
+                            binding.txtIP.text = "IP: $ipReal ($paisReal)"
+                        } else {
+                            binding.txtIP.text = "IP($paisSeleccionado): $ipReal"
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                activity?.runOnUiThread {
+                    if (isAdded) {
+                        binding.txtIP.text = "IP: Error"
+                    }
+                }
+            }
+        }
     }
 }
