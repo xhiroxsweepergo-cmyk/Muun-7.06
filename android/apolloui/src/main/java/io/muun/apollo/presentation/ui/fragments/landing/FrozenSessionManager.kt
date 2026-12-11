@@ -7,10 +7,8 @@ import org.json.JSONObject
 class FrozenSessionManager(context: Context) {
     private val prefs = context.getSharedPreferences("xhirox_frozen_sessions", Context.MODE_PRIVATE)
 
-    // Guardar una cuenta congelada
     fun saveFrozenSession(publicKey: String, userName: String) {
         val currentList = getFrozenSessions().toMutableList()
-        // Evitar duplicados
         if (currentList.none { it.publicKey == publicKey }) {
             currentList.add(FrozenAccount(publicKey, userName))
             val jsonArray = JSONArray()
@@ -24,7 +22,6 @@ class FrozenSessionManager(context: Context) {
         }
     }
 
-    // Obtener todas las cuentas congeladas
     fun getFrozenSessions(): List<FrozenAccount> {
         val jsonString = prefs.getString("accounts", "[]") ?: "[]"
         val jsonArray = JSONArray(jsonString)
@@ -36,11 +33,19 @@ class FrozenSessionManager(context: Context) {
         return list
     }
 
-    // Eliminar una cuenta (si se restaura o se borra)
     fun removeFrozenSession(publicKey: String) {
         val currentList = getFrozenSessions().filter { it.publicKey != publicKey }
+        saveList(currentList)
+    }
+
+    // NUEVO: Borrar todas las cuentas congeladas (para cuando eligen "Eliminar cuenta")
+    fun clearAllSessions() {
+        prefs.edit().remove("accounts").apply()
+    }
+
+    private fun saveList(list: List<FrozenAccount>) {
         val jsonArray = JSONArray()
-        currentList.forEach { account ->
+        list.forEach { account ->
             val obj = JSONObject()
             obj.put("publicKey", account.publicKey)
             obj.put("userName", account.userName)
