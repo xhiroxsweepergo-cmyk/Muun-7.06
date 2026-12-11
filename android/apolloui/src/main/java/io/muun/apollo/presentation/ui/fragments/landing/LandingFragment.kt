@@ -6,6 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.viewbinding.ViewBinding
 import io.muun.apollo.R
 import io.muun.apollo.databinding.LandingActivityBinding
@@ -38,6 +41,8 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
     private val binding: LandingActivityBinding
         get() = getBinding() as LandingActivityBinding
 
+    private lateinit var frozenManager: FrozenSessionManager
+
     override fun bindingInflater(): (LayoutInflater, ViewGroup, Boolean) -> ViewBinding {
         return LandingActivityBinding::inflate
     }
@@ -47,6 +52,8 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
     }
 
     override fun initializeUi(view: View) {
+        frozenManager = FrozenSessionManager(requireContext())
+
         with(binding) {
             // Evolución Xhirox AI: siempre mostramos el wordmark propio, sin el logo animado de Muun.
             lottieView.setImageResource(R.drawable.wordmark_blue_beta_big_top)
@@ -54,8 +61,11 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
             createWalletButton.setOnClickListener { onCreateWalletButtonClick() }
             recoverWalletButton.setOnClickListener { onRecoverWalletButtonClick() }
 
-            // --- INICIALIZACIÓN DE LA BARRA SUPERIOR XHIROX ---
+            // Inicializamos los selectores de la barra superior
             setupSpinners()
+            
+            // Cargamos las cuentas congeladas
+            loadFrozenAccounts() 
         }
     }
 
@@ -83,7 +93,6 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
     // =========================================================
 
     private fun setupSpinners() {
-        // 1. Versiones de Muun
         val versiones = arrayOf("v1.0", "v1.1", "v2.0", "v3.0", "v4.0", "v5.0", "v6.0", "7.06", "v2026")
         binding.spinnerVersionMuun.adapter = ArrayAdapter(
             requireContext(), 
@@ -91,7 +100,6 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
             versiones
         )
 
-        // 2. Marcas de teléfonos
         val marcas = arrayOf("Samsung", "Apple", "Xiaomi", "Motorola", "Huawei", "Google", "OnePlus", "Oppo", "Vivo", "Realme", "Nokia")
         binding.spinnerMarcaTelefono.adapter = ArrayAdapter(
             requireContext(), 
@@ -99,7 +107,6 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
             marcas
         )
 
-        // 3. Países
         val paises = arrayOf("Seleccionar País", "Argentina", "España", "México", "Colombia", "Chile", "EE.UU.", "Brasil", "Japón")
         binding.spinnerPais.adapter = ArrayAdapter(
             requireContext(), 
@@ -107,7 +114,6 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
             paises
         )
 
-        // Evento al seleccionar un país
         binding.spinnerPais.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
                 if (position > 0) {
@@ -117,7 +123,6 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
             override fun onNothingSelected(parent: AdapterView<*>) {}
         }
 
-        // Consultar IP inicial al abrir la pantalla
         obtenerIP("Local")
     }
 
@@ -126,7 +131,6 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
         
         thread {
             try {
-                // Usamos HTTPS y una API que no da problemas en Android
                 val url = URL("https://ipapi.co/json/")
                 val connection = url.openConnection() as HttpURLConnection
                 connection.requestMethod = "GET"
@@ -136,7 +140,6 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
                 val response = connection.inputStream.bufferedReader().readText()
                 val jsonObject = JSONObject(response)
                 
-                // ipapi.co usa "ip" y "country_name"
                 val ipReal = jsonObject.getString("ip")
                 val paisReal = jsonObject.getString("country_name")
 
@@ -157,5 +160,58 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
                 }
             }
         }
+    }
+
+    // =========================================================
+    // LÓGICA DE CUENTAS CONGELADAS
+    // =========================================================
+
+    private fun loadFrozenAccounts() {
+        val accounts = frozenManager.getFrozenSessions()
+        val container = binding.frozenAccountsList
+        val title = binding.txtFrozenTitle
+
+        container.removeAllViews() // Limpiar vista
+
+        if (accounts.isNotEmpty()) {
+            title.visibility = View.VISIBLE
+            
+            accounts.forEach { account ->
+                val button = Button(requireContext()).apply {
+                    text = "Restaurar: ${account.userName}"
+                    setBackgroundColor(0xFF2C2C2C.toInt()) 
+                    setTextColor(0xFFFFFFFF.toInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        setMargins(0, 0, 0, 8)
+                    }
+                    
+                    setOnClickListener {
+                        restoreFrozenAccount(account)
+                    }
+                }
+                container.addView(button)
+            }
+        } else {
+            title.visibility = View.GONE
+        }
+    }
+
+    private fun restoreFrozenAccount(account: FrozenSessionManager.FrozenAccount) {
+        // AQUÍ ESTÁ EL TRUCO: En lugar de pedir contraseña, le decimos al Presenter 
+        // que restaure la sesión directamente usando la Public Key guardada.
+        
+        // NOTA: Debes buscar el método exacto en tu LandingPresenter o SessionRepository.
+        // Normalmente en Muun se usa algo como:
+        // presenter.restoreSession(account.publicKey)
+        
+        // Por ahora, solo mostraremos un Toast para probar que el botón funciona:
+        Toast.makeText(
+            requireContext(), 
+            "Restaurando cuenta: ${account.userName}", 
+            Toast.LENGTH_SHORT
+        ).show()
     }
 }
