@@ -1,19 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- ============================================================
+         Atributos compartidos por varias vistas Muun.
+         Se declaran una sola vez aquí y las styleables los reutilizan
+         sin formato para evitar "Duplicate attribute".
+         ============================================================ -->
+    <attr name="subtitle" format="string" />
+    <attr name="showTitle" format="boolean" />
+
     <declare-styleable name="MuunHeader">
         <attr name="elevated" format="boolean" />
+        <!-- Reutiliza app:titleTextAppearance de Material -->
         <attr name="titleTextAppearance" />
     </declare-styleable>
 
     <declare-styleable name="MuunInfoBox">
+        <!-- Reutiliza app:title de Material -->
         <attr name="title" />
     </declare-styleable>
 
     <declare-styleable name="MuunSaveOption">
+        <!-- Reutiliza app:title de Material -->
         <attr name="title" />
     </declare-styleable>
 
     <declare-styleable name="NoticeBanner">
+        <!-- Reutiliza app:tint de Material -->
         <attr name="tint" />
     </declare-styleable>
 
@@ -31,10 +43,14 @@
 
     <declare-styleable name="MuunEmptyScreen">
         <attr name="action" format="string" />
+        <attr name="subtitle" />
     </declare-styleable>
 
     <declare-styleable name="MuunTextInput">
         <attr name="helperText" format="string" />
+        <!-- hintEnabled y errorEnabled vienen de Material -->
+        <attr name="hintEnabled" />
+        <attr name="errorEnabled" />
 
         <attr name="helperTextVisibility" format="enum">
             <enum name="visible" value="0"/>
@@ -71,15 +87,26 @@
         <attr name="length" format="integer"/>
     </declare-styleable>
 
-    <!-- strokeColor is declared without format: it re-uses material's already-defined attr -->
+    <!-- strokeColor reutiliza el attr que ya declara Material -->
     <declare-styleable name="DimensionLineView">
         <attr name="android:orientation"/>
         <attr name="strokeColor"/>
     </declare-styleable>
 
-    <!-- For reason can't be called just 'picture' (probably clashes with some other attr) -->
+    <declare-styleable name="LoadingView">
+        <attr name="showTitle" />
+    </declare-styleable>
+
+    <declare-styleable name="MuunSettingItem">
+        <!-- Reutiliza app:iconTint de Material -->
+        <attr name="iconTint" />
+    </declare-styleable>
+
+    <declare-styleable name="SimpleMessageView">
+        <attr name="subtitle" />
+    </declare-styleable>
+
     <attr name="pictureDrawable" format="reference" />
     <attr name="expandedLabel" format="reference" />
     <attr name="retractedLabel" format="reference" />
-
 </resources>
