@@ -126,7 +126,8 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
         
         thread {
             try {
-                val url = URL("http://ip-api.com/json")
+                // Usamos HTTPS y una API que no da problemas en Android
+                val url = URL("https://ipapi.co/json/")
                 val connection = url.openConnection() as HttpURLConnection
                 connection.requestMethod = "GET"
                 connection.connectTimeout = 5000
@@ -134,12 +135,13 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
 
                 val response = connection.inputStream.bufferedReader().readText()
                 val jsonObject = JSONObject(response)
-                val ipReal = jsonObject.getString("query")
-                val paisReal = jsonObject.getString("country")
+                
+                // ipapi.co usa "ip" y "country_name"
+                val ipReal = jsonObject.getString("ip")
+                val paisReal = jsonObject.getString("country_name")
 
-                // Usamos activity?.runOnUiThread porque estamos en un Fragment
                 activity?.runOnUiThread {
-                    if (isAdded) { // Verificamos que el Fragment siga vivo
+                    if (isAdded) {
                         if (paisSeleccionado == "Local") {
                             binding.txtIP.text = "IP: $ipReal ($paisReal)"
                         } else {
