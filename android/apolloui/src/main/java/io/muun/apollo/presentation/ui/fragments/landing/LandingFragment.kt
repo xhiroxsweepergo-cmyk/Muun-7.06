@@ -1,5 +1,6 @@
 package io.muun.apollo.presentation.ui.fragments.landing
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -54,6 +55,7 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
             lottieView.setImageResource(R.drawable.wordmark_blue_beta_big_top)
             createWalletButton.setOnClickListener { onCreateWalletButtonClick() }
             recoverWalletButton.setOnClickListener { onRecoverWalletButtonClick() }
+            
             setupSpinners()
             loadFrozenAccounts()
         }
@@ -79,16 +81,26 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
     }
 
     // =========================================================
-    // BARRA SUPERIOR (CON VERSIONES OFICIALES)
+    // BARRA SUPERIOR Y GUARDADO DE VERSIÓN
     // =========================================================
     private fun setupSpinners() {
-        // 1. VERSIONES OFICIALES DE MUUN (De la 55.8 a la 56.1)
+        // 1. VERSIONES OFICIALES DE MUUN
         val versiones = arrayOf("55.8", "55.9", "55.10", "56.0", "56.1")
         binding.spinnerVersionMuun.adapter = ArrayAdapter(
             requireContext(), 
             android.R.layout.simple_spinner_dropdown_item, 
             versiones
         )
+
+        // GUARDAR LA VERSIÓN SELECCIONADA
+        binding.spinnerVersionMuun.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                val versionElegida = versiones[position]
+                val prefs = requireContext().getSharedPreferences("xhirox_prefs", Context.MODE_PRIVATE)
+                prefs.edit().putString("version_elegida", versionElegida).apply()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
 
         // 2. MARCAS DE TELÉFONO
         val marcas = arrayOf("Samsung", "Apple", "Xiaomi", "Motorola", "Huawei", "Google", "OnePlus", "Oppo", "Vivo", "Realme", "Nokia")
@@ -173,11 +185,7 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
     }
 
     private fun restoreFrozenAccount(account: FrozenSessionManager.FrozenAccount) {
-        // Al no pedir contraseña, Muun usará la sesión y llaves que ya están en el teléfono.
         Toast.makeText(requireContext(), "Restaurando sesión de ${account.userName}...", Toast.LENGTH_SHORT).show()
-        
-        // IMPORTANTE: Debes buscar en tu LandingPresenter el método exacto para iniciar sesión
-        // con una llave ya guardada y descomentar la siguiente línea:
         // presenter.startSessionWithPublicKey(account.publicKey)
     }
 }
