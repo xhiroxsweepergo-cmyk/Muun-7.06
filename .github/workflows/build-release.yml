@@ -72,11 +72,16 @@ jobs:
             sed -i '/release {/a\            signingConfig signingConfigs.debug' android/apolloui/build.gradle
           fi
 
-      - name: Configure gradle.properties for AndroidX and KAPT isolation
+      - name: Configure gradle.properties
         run: |
           cat > gradle.properties <<EOF
           android.useAndroidX=true
           android.enableJetifier=true
+          # AGP 8.x activa por defecto nonFinalResIds y nonTransitiveRClass, que
+          # rompen el código Java de Muun (switch sobre R.id.*, R.attr de Material).
+          # Estas dos líneas restauran el comportamiento de AGP 7.x.
+          android.nonFinalResIds=false
+          android.nonTransitiveRClass=false
           kapt.workers.isolation=process
           org.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false
           EOF
