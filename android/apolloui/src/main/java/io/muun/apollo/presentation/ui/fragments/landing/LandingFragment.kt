@@ -79,17 +79,32 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
     }
 
     // =========================================================
-    // BARRA SUPERIOR
+    // BARRA SUPERIOR (CON VERSIONES OFICIALES)
     // =========================================================
     private fun setupSpinners() {
-        val versiones = arrayOf("v1.0", "v1.1", "v2.0", "v3.0", "v4.0", "v5.0", "v6.0", "7.06", "v2026")
-        binding.spinnerVersionMuun.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, versiones)
+        // 1. VERSIONES OFICIALES DE MUUN (De la 55.8 a la 56.1)
+        val versiones = arrayOf("55.8", "55.9", "55.10", "56.0", "56.1")
+        binding.spinnerVersionMuun.adapter = ArrayAdapter(
+            requireContext(), 
+            android.R.layout.simple_spinner_dropdown_item, 
+            versiones
+        )
 
+        // 2. MARCAS DE TELÉFONO
         val marcas = arrayOf("Samsung", "Apple", "Xiaomi", "Motorola", "Huawei", "Google", "OnePlus", "Oppo", "Vivo", "Realme", "Nokia")
-        binding.spinnerMarcaTelefono.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, marcas)
+        binding.spinnerMarcaTelefono.adapter = ArrayAdapter(
+            requireContext(), 
+            android.R.layout.simple_spinner_dropdown_item, 
+            marcas
+        )
 
+        // 3. PAÍSES
         val paises = arrayOf("Seleccionar País", "Argentina", "España", "México", "Colombia", "Chile", "EE.UU.", "Brasil", "Japón")
-        binding.spinnerPais.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, paises)
+        binding.spinnerPais.adapter = ArrayAdapter(
+            requireContext(), 
+            android.R.layout.simple_spinner_dropdown_item, 
+            paises
+        )
 
         binding.spinnerPais.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
@@ -97,6 +112,7 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
             }
             override fun onNothingSelected(parent: AdapterView<*>) {}
         }
+
         obtenerIP("Local")
     }
 
@@ -157,11 +173,11 @@ class LandingFragment : SingleFragment<LandingPresenter>() {
     }
 
     private fun restoreFrozenAccount(account: FrozenSessionManager.FrozenAccount) {
-        // Aquí llamas directamente al presenter para que restaure la sesión.
-        // Al no pedir contraseña, Muun usará la sesión que ya está guardada en el teléfono.
-        Toast.makeText(requireContext(), "Restaurando sesión...", Toast.LENGTH_SHORT).show()
+        // Al no pedir contraseña, Muun usará la sesión y llaves que ya están en el teléfono.
+        Toast.makeText(requireContext(), "Restaurando sesión de ${account.userName}...", Toast.LENGTH_SHORT).show()
         
-        // DESCOMENTA ESTO CUANDO ENCUENTRES EL MÉTODO EN TU PRESENTER:
-        // presenter.resumeSession(account.publicKey) 
+        // IMPORTANTE: Debes buscar en tu LandingPresenter el método exacto para iniciar sesión
+        // con una llave ya guardada y descomentar la siguiente línea:
+        // presenter.startSessionWithPublicKey(account.publicKey)
     }
 }
