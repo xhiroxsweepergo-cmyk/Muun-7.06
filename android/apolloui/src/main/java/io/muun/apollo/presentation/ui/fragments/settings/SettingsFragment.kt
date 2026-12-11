@@ -1,7 +1,6 @@
 package io.muun.apollo.presentation.ui.fragments.settings
 
-import android.app.Activity
-import android.content.Intent
+import android.content.Context
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.Menu
@@ -17,20 +16,15 @@ import io.muun.apollo.domain.ClipboardManager
 import io.muun.apollo.domain.errors.UserFacingError
 import io.muun.apollo.domain.model.BitcoinUnit
 import io.muun.apollo.domain.model.ExchangeRateWindow
-import io.muun.apollo.domain.model.MuunFeature
 import io.muun.apollo.domain.model.NightMode
-import io.muun.apollo.domain.model.UserActivatedFeatureStatus.ACTIVE
-import io.muun.apollo.domain.model.UserActivatedFeatureStatus.PREACTIVATED
-import io.muun.apollo.domain.model.UserActivatedFeatureStatus.SCHEDULED_ACTIVATION
 import io.muun.apollo.domain.model.user.User
 import io.muun.apollo.domain.model.user.UserProfile
 import io.muun.apollo.presentation.biometrics.BiometricsController
 import io.muun.apollo.presentation.ui.activity.extension.MuunDialog
 import io.muun.apollo.presentation.ui.base.SingleFragment
-import io.muun.apollo.presentation.ui.fragments.landing.FrozenSessionManager // IMPORTANTE: Importar nuestro gestor
+import io.muun.apollo.presentation.ui.fragments.landing.FrozenSessionManager
 import io.muun.apollo.presentation.ui.fragments.settings.SettingsPresenter.SettingsState
 import io.muun.apollo.presentation.ui.helper.MoneyHelper
-import io.muun.apollo.presentation.ui.select_currency.SelectCurrencyActivity
 import io.muun.apollo.presentation.ui.utils.isInNightMode
 import io.muun.apollo.presentation.ui.utils.supportsDarkMode
 import io.muun.apollo.presentation.ui.view.MuunHeader.Navigation
@@ -39,16 +33,14 @@ import javax.inject.Inject
 
 open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView {
 
-    private val REQUEST_NEW_PRIMARY_CURRENCY = 4
-
     @Inject
     lateinit var clipboardManager: ClipboardManager
 
     @Inject
     lateinit var biometricsController: BiometricsController
 
-    private var showingLoadingDialog = false
-    private var currentUser: User? = null // Guardamos el usuario actual para congelarlo
+    private var currentUser: User? = null
+    private lateinit var frozenManager: FrozenSessionManager
 
     private val binding: FragmentSettingsBinding
         get() = getBinding() as FragmentSettingsBinding
@@ -62,23 +54,33 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
 
     override fun initializeUi(view: View) {
         setHasOptionsMenu(true)
+        frozenManager = FrozenSessionManager(requireContext())
 
         binding.settingsProfilePicture.setOnErrorListener { error: UserFacingError? -> presenter.handleError(error) }
         binding.settingsProfilePicture.setOnChangeListener { uri: Uri -> onPictureChange(uri) }
-        binding.settingsVersionCode.text = getString(R.string.settings_version, getVersionForDisplay())
+        
+        // =========================================================
+        // MOSTRAR LA VERSIÓN ELEGIDA GUARDADA
+        // =========================================================
+        val prefs = requireContext().getSharedPreferences("xhirox_prefs", Context.MODE_PRIVATE)
+        val versionElegida = prefs.getString("version_elegida", null)
+        
+        if (versionElegida != null) {
+            binding.settingsVersionCode.text = getString(R.string.settings_version, versionElegida)
+        } else {
+            binding.settingsVersionCode.text = getString(R.string.settings_version, getVersionForDisplay())
+        }
+        // =========================================================
 
         binding.settingsEditUsername.setOnClickListener { editUsername() }
         binding.settingsPassword.setOnClickListener { editPassword() }
         binding.settingsDarkMode.setOnClickListener { editDarkMode() }
         binding.settingsBitcoinUnit.setOnClickListener { editBitcoinUnit() }
         
-        // =========================================================
-        // LOS TRES BOTONES DE CUENTA
-        // =========================================================
-        binding.settingsFreezeSession.setOnClickListener { freezeSession() } // 1. Congelar
-        binding.settingsLogout.setOnClickListener { logout() }               // 2. Cerrar normal
-        binding.settingsDeleteWallet.setOnClickListener { deleteWallet() }   // 3. Eliminar
-        // =========================================================
+        // LOS 3 BOTONES DE CUENTA
+        binding.settingsFreezeSession.setOnClickListener { freezeSession() }
+        binding.settingsLogout.setOnClickListener { logout() }
+        binding.settingsDeleteWallet.setOnClickListener { deleteWallet() }
         
         binding.settingsBitcoin.setOnClickListener { goToBitcoinSettings() }
         binding.settingsLightning.setOnClickListener { goToLightningSettings() }
@@ -116,7 +118,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     override fun setState(state: SettingsState) {
-        currentUser = state.user // Guardamos el usuario actual
+        currentUser = state.user // Guardar usuario para la función congelar
 
         setUpRecoveryAndLogoutSection(state.user)
         setupSecuritySection()
@@ -237,7 +239,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     private fun setUpUnrecoverableUser() {
         binding.recoverySection.visibility = View.GONE
         binding.settingsLogout.visibility = View.GONE
-        binding.settingsFreezeSession.visibility = View.GONE // Si no es recuperable, no congelamos
+        binding.settingsFreezeSession.visibility = View.GONE
     }
 
     private fun setUpRecoverableUser(user: User) {
@@ -282,10 +284,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     private fun freezeSession() {
         val user = currentUser
         if (user != null) {
-            val frozenManager = FrozenSessionManager(requireContext())
-            
-            // Obtenemos la publicKey del usuario. En Muun suele estar en user.publicKey
-            // Si tu versión usa otro método, ajústalo aquí.
+            // Obtenemos la publicKey del usuario
             val publicKey = try { user.publicKey } catch (e: Exception) { "unknown_${System.currentTimeMillis()}" }
             val userName = if (user.profile.isPresent) user.profile.get().fullName else "Mi Cuenta Xhirox"
 
@@ -293,15 +292,11 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
             showTextToast("Sesión congelada. Puedes restaurarla desde el inicio.")
         }
         
-        // Ejecutamos el cierre de sesión normal para volver al inicio.
-        // No borra las llaves del teléfono, por lo que se puede restaurar.
-        logout() 
+        // Cierra sesión para volver al inicio
+        presenter.logOut()
     }
 
-    // Las funciones logout() y deleteWallet() se asume que están definidas más abajo en tu archivo original.
-    // Si el tuyo estaba cortado, te dejo cómo deberían ser:
     private fun logout() {
-        // La lógica original de Muun para el logout (puede mostrar un diálogo de confirmación)
         MuunDialog.Builder()
             .title(R.string.settings_logout_alert_title)
             .message(R.string.settings_logout_alert_body)
@@ -312,7 +307,6 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     private fun deleteWallet() {
-        // La lógica original de Muun para borrar la billetera
-        presenter.deleteWallet() 
+        presenter.deleteWallet()
     }
 }
