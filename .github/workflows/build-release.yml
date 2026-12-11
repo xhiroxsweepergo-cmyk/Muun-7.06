@@ -50,7 +50,7 @@ jobs:
         run: |
           export USE_HOST_CARGO=true
           export TARGETS="aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android"
-          echo "TARGETS que se pasará al script: $TARGETS"
+          echo "TARGETS: $TARGETS"
           libwallet/librs/makelibs.sh
 
       - name: Bootstrap gomobile
@@ -59,41 +59,11 @@ jobs:
       - name: Build libwallet (Android)
         run: tools/libwallet-android.sh
 
-      # 1. PARCHE AUTOMÁTICO para SettingsFragment.kt (receiver nullable)
       - name: Patch SettingsFragment.kt null-safety
         run: |
           FILE="android/apolloui/src/main/java/io/muun/apollo/presentation/ui/fragments/settings/SettingsFragment.kt"
           sed -i 's/binding\.settingsEvolucion\.setOnClickListener/binding.settingsEvolucion?.setOnClickListener/' "$FILE"
-          echo "Línea parcheada:"
           grep -n "settingsEvolucion" "$FILE"
-
-      # 2. PARCHE AUTOMÁTICO para attrs.xml (declare-styleable faltantes)
-      - name: Patch attrs.xml with missing styleables
-        run: |
-          ATTRS="android/apolloui/src/main/res/values/attrs.xml"
-          # Aseguramos que el archivo exista y tenga el tag de cierre </resources>
-          if ! grep -q "</resources>" "$ATTRS"; then
-            echo "</resources>" >> "$ATTRS"
-          fi
-          # Insertamos los bloques antes del cierre, solo si no existen ya
-          if ! grep -q 'name="MuunHeader"' "$ATTRS"; then
-            sed -i '/<\/resources>/i \
-              <declare-styleable name="MuunHeader">\
-                  <attr name="titleTextAppearance" format="reference" />\
-              </declare-styleable>\
-              <declare-styleable name="MuunInfoBox">\
-                  <attr name="title" format="string" />\
-              </declare-styleable>\
-              <declare-styleable name="MuunSaveOption">\
-                  <attr name="title" format="string" />\
-              </declare-styleable>\
-              <declare-styleable name="NoticeBanner">\
-                  <attr name="tint" format="color" />\
-              </declare-styleable>\
-            ' "$ATTRS"
-          fi
-          echo "attrs.xml parcheado:"
-          tail -30 "$ATTRS"
 
       - name: Patch signingConfig to debug for CI
         run: |
