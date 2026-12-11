@@ -20,7 +20,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # JDK 17: obligatorio para AGP 8.x, Safe Args 2.7.7 y Gradle 8.13
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -37,7 +36,6 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
           echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
 
-      # Rust: solo targets Android, nada de musl/macOS/iOS
       - name: Install Rust toolchain
         run: |
           rustup toolchain install nightly-2024-12-16 --profile minimal
@@ -48,8 +46,6 @@ jobs:
             i686-linux-android \
             x86_64-linux-android
 
-      # Clave: exportar TARGETS y USE_HOST_CARGO dentro del run,
-      # porque el bloque env: del step no estaba llegando al script.
       - name: Build libwallet (Rust) for Android only
         run: |
           export USE_HOST_CARGO=true
@@ -63,7 +59,6 @@ jobs:
       - name: Build libwallet (Android)
         run: tools/libwallet-android.sh
 
-      # Firma debug temporal para que assembleProdRelease no exija keystore
       - name: Patch signingConfig to debug for CI
         run: |
           sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/' android/apolloui/build.gradle
@@ -71,18 +66,16 @@ jobs:
             sed -i '/release {/a\            signingConfig signingConfigs.debug' android/apolloui/build.gradle
           fi
 
-      # AndroidX es obligatorio para el plugin Safe Args
-      - name: Configure gradle.properties for AndroidX
+      - name: Configure gradle.properties for AndroidX and KAPT isolation
         run: |
           cat > gradle.properties <<EOF
           android.useAndroidX=true
           android.enableJetifier=true
+          # Forzar a KAPT a usar aislamiento de proceso para que kaptProcessJvmArgs se apliquen
+          kapt.workers.isolation=process
           org.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false
           EOF
 
-      # Icepick (procesador de anotaciones antiguo) necesita acceso a
-      # paquetes internos de javac. kaptProcessJvmArgs lo inyecta en el
-      # worker de KAPT, que es donde realmente se ejecuta Icepick.
       - name: Patch kaptProcessJvmArgs for Icepick (JDK 17)
         run: |
           cat >> android/apolloui/build.gradle <<'EOF'
@@ -98,8 +91,6 @@ jobs:
           }
           EOF
 
-      # Maven Central devuelve 429 desde runners de GitHub.
-      # Redirigimos todas las descargas al espejo de Google.
       - name: Redirect Maven Central to Google mirror
         run: |
           mkdir -p ~/.gradle/init.d
