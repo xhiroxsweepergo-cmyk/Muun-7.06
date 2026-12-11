@@ -78,7 +78,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         binding.settingsBitcoin.setOnClickListener { goToBitcoinSettings() }
         binding.settingsLightning.setOnClickListener { goToLightningSettings() }
         binding.settingsDiagnostic.setOnClickListener { goToDiagnosticMode() }
-        binding.settingsEvolucion.setOnClickListener { presenter.navigateToEvolucionSettings() }
+        binding.settingsEvolucion?.setOnClickListener { presenter.navigateToEvolucionSettings() }
 
         if (Globals.INSTANCE.isDebug) {
             binding.settingsVersionCode.setOnClickListener { presenter.openDebugPanel() }
