@@ -62,10 +62,16 @@ jobs:
             sed -i '/release {/a\            signingConfig signingConfigs.debug' android/apolloui/build.gradle
           fi
 
-      - name: Fix Icepick kapt JDK 17 module access
+      - name: Configure gradle.properties for AndroidX and Icepick
         run: |
-          # Escribe los argumentos JVM necesarios para que Icepick pueda acceder a los paquetes internos de javac
-          echo "org.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED" > gradle.properties
+          # Crea o sobrescribe gradle.properties con todas las propiedades necesarias
+          cat > gradle.properties <<EOF
+          # AndroidX es obligatorio para el plugin Safe Args
+          android.useAndroidX=true
+          android.enableJetifier=true
+          # Argumentos para que Icepick (kapt) funcione en JDK 17
+          org.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false --add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED
+          EOF
 
       - name: Build Release APK
         run: ./gradlew :android:apolloui:assembleProdRelease --stacktrace
