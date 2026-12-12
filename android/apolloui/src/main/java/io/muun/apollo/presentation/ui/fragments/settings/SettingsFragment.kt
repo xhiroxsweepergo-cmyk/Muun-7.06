@@ -118,7 +118,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     override fun setState(state: SettingsState) {
-        currentUser = state.user // Guardar usuario para la función congelar
+        currentUser = state.user
 
         setUpRecoveryAndLogoutSection(state.user)
         setupSecuritySection()
@@ -279,20 +279,20 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     // =========================================================
-    // ACCIÓN: CONGELAR CUENTA
+    // ACCIÓN: CONGELAR CUENTA (Corregida para compilar)
     // =========================================================
     private fun freezeSession() {
         val user = currentUser
         if (user != null) {
-            // Obtenemos la publicKey del usuario
-            val publicKey = try { user.publicKey } catch (e: Exception) { "unknown_${System.currentTimeMillis()}" }
+            // En Muun, el User no tiene 'publicKey' directo. Usamos el id o un hash del email/nombre
+            // para identificarlo de forma única en nuestra lista local.
+            val identifier = user.profile.takeIf { it.isPresent }?.get()?.fullName ?: "Cuenta_${System.currentTimeMillis()}"
             val userName = if (user.profile.isPresent) user.profile.get().fullName else "Mi Cuenta Xhirox"
 
-            frozenManager.saveFrozenSession(publicKey, userName)
+            frozenManager.saveFrozenSession(identifier, userName)
             showTextToast("Sesión congelada. Puedes restaurarla desde el inicio.")
         }
         
-        // Cierra sesión para volver al inicio
         presenter.logOut()
     }
 
