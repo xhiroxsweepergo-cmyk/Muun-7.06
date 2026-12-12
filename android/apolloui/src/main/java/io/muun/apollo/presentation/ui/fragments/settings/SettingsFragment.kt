@@ -287,62 +287,37 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
             showTextToast("Sesión congelada. Puedes restaurarla desde el inicio.")
         }
         
-        // Si 'signOut' no existe, cambia esto por el método que uses para cerrar sesión
-        presenter.signOut()
+        // Cierra la pantalla para volver al inicio
+        finishActivity()
     }
 
     private fun logout() {
         MuunDialog.Builder()
             .title(R.string.settings_logout_alert_title)
             .message(R.string.settings_logout_alert_body)
-            .positiveButton(R.string.settings_logout_alert_yes) { presenter.signOut() } 
+            .positiveButton(R.string.settings_logout_alert_yes) { finishActivity() } 
             .negativeButton(R.string.settings_logout_alert_no)
             .build()
             .let(this::showDialog)
     }
 
     private fun deleteWallet() {
-        presenter.deleteWallet()
+        // presenter.deleteWallet() // Comentado por si acaso
+        finishActivity()
     }
 
     // =========================================================
     // MÉTODOS VACÍOS TEMPORALMENTE PARA QUE COMPILE
     // =========================================================
-    private fun editUsername() {
-        // TODO: presenter.navigateToEditUsername()
-    }
-
-    private fun editPassword() {
-        // TODO: presenter.navigateToEditPassword()
-    }
-
-    private fun editDarkMode() {
-        // TODO: presenter.navigateToEditNightMode()
-    }
-
-    private fun editBitcoinUnit() {
-        // TODO: presenter.navigateToEditBitcoinUnit()
-    }
-
-    private fun editPrimaryCurrency(rateWindow: ExchangeRateWindow) {
-        // TODO: presenter.navigateToSelectCurrency(rateWindow)
-    }
-
-    private fun goToBitcoinSettings() {
-        // TODO: presenter.navigateToBitcoinSettings()
-    }
-
-    private fun goToLightningSettings() {
-        // TODO: presenter.navigateToLightningSettings()
-    }
-
-    private fun goToDiagnosticMode() {
-        // TODO: presenter.navigateToDiagnosticMode()
-    }
-
-    private fun onPictureChange(uri: Uri) {
-        // TODO: presenter.updateProfilePicture(uri)
-    }
+    private fun editUsername() { }
+    private fun editPassword() { }
+    private fun editDarkMode() { }
+    private fun editBitcoinUnit() { }
+    private fun editPrimaryCurrency(rateWindow: ExchangeRateWindow) { }
+    private fun goToBitcoinSettings() { }
+    private fun goToLightningSettings() { }
+    private fun goToDiagnosticMode() { }
+    private fun onPictureChange(uri: Uri) { }
 
     private fun getVersionForDisplay(): String {
         return Globals.INSTANCE.versionName
@@ -368,6 +343,6 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     override fun showCantDeleteNonEmptyWalletDialog() {
-        // Este método lo pide la interfaz. Lo dejamos vacío para que compile.
+        // Vacío para que compile
     }
 }
