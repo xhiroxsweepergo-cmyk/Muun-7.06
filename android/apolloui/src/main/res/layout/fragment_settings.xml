@@ -223,7 +223,7 @@
         </LinearLayout>
 
         <!-- ========================================================= -->
-        <!-- OPCIÓN 1: CONGELAR CUENTA (AGREGADO)                      -->
+        <!-- OPCIÓN 1: CONGELAR CUENTA (Agregado correctamente aquí)   -->
         <!-- ========================================================= -->
         <LinearLayout
                 android:id="@+id/settings_freeze_session"
@@ -247,7 +247,7 @@
 
         </LinearLayout>
 
-        <!-- OPCIÓN 2: CERRAR SESIÓN (ORIGINAL) -->
+        <!-- OPCIÓN 2: CERRAR SESIÓN (Original) -->
         <LinearLayout
                 android:id="@+id/settings_logout"
                 android:layout_width="match_parent"
@@ -270,7 +270,7 @@
 
         </LinearLayout>
 
-        <!-- OPCIÓN 3: ELIMINAR CUENTA (ORIGINAL) -->
+        <!-- OPCIÓN 3: ELIMINAR CUENTA (Original) -->
         <LinearLayout
                 android:id="@+id/settings_delete_wallet"
                 android:layout_width="match_parent"
@@ -304,4 +304,4 @@
 
     </LinearLayout>
 
-</androidx.core.widget.NestedScrollView>estedScrollView>
+</androidx.core.widget.NestedScrollView>
