@@ -291,8 +291,8 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
             showTextToast("Sesión congelada. Puedes restaurarla desde el inicio.")
         }
         
-        // Muun usa signOut() en su presenter
-        presenter.signOut()
+        // Muun usa logout() en su presenter
+        presenter.logout()
     }
 
     // =========================================================
@@ -302,7 +302,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         MuunDialog.Builder()
             .title(R.string.settings_logout_alert_title)
             .message(R.string.settings_logout_alert_body)
-            .positiveButton(R.string.settings_logout_alert_yes) { presenter.signOut() }
+            .positiveButton(R.string.settings_logout_alert_yes) { presenter.logout() }
             .negativeButton(R.string.settings_logout_alert_no)
             .build()
             .let(this::showDialog)
@@ -321,11 +321,11 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     private fun editDarkMode() {
-        presenter.navigateToEditNightMode()
+        presenter.navigateToNightMode()
     }
 
     private fun editBitcoinUnit() {
-        presenter.navigateToEditBitcoinUnit()
+        presenter.navigateToBitcoinUnit()
     }
 
     private fun editPrimaryCurrency(rateWindow: ExchangeRateWindow) {
@@ -352,17 +352,20 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         return Globals.INSTANCE.versionName
     }
 
-    // Funciones auxiliares para evitar errores de referencia
     private fun showBitcoinSettings(state: SettingsState): Boolean {
-        return false // Ajusta esto si tienes una bandera específica
+        return true 
     }
 
     private fun showDiagnosticSettings(state: SettingsState): Boolean {
-        return false // Ajusta esto si tienes una bandera específica
+        return false 
     }
 
-    // FIRMA CORREGIDA REQUERIDA POR LA INTERFAZ SettingsView
+    // FIRMAS CORREGIDAS REQUERIDAS POR LA INTERFAZ SettingsView
     override fun handleLogout(shouldDisplayLogoutExplanation: Boolean) {
+        finishActivity()
+    }
+
+    override fun handleDeleteWallet() {
         finishActivity()
     }
 }
