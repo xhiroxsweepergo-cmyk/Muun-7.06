@@ -65,11 +65,20 @@ jobs:
           sed -i 's/binding\.settingsEvolucion\.setOnClickListener/binding.settingsEvolucion?.setOnClickListener/' "$FILE"
           grep -n "settingsEvolucion" "$FILE"
 
-      - name: Patch signingConfig to debug for CI
+      - name: Patch signingConfig to debug and enable v2/v3 for CI
         run: |
+          # 1. Cambiar la firma de release a debug para que compile en CI
           sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/' android/apolloui/build.gradle
           if ! grep -q "signingConfig signingConfigs.debug" android/apolloui/build.gradle; then
             sed -i '/release {/a\            signingConfig signingConfigs.debug' android/apolloui/build.gradle
+          fi
+          
+          # 2. Habilitar firmas v1, v2 y v3 (Soluciona vulnerabilidad Janus CVE-2017-13156)
+          if grep -q "signingConfigs {" android/apolloui/build.gradle; then
+            sed -i '/signingConfigs {/a\            debug {\n                v1SigningEnabled true\n                v2SigningEnabled true\n                v3SigningEnabled true\n            }' android/apolloui/build.gradle
+          else
+            echo "" >> android/apolloui/build.gradle
+            echo "android { signingConfigs { debug { v1SigningEnabled true; v2SigningEnabled true; v3SigningEnabled true } } }" >> android/apolloui/build.gradle
           fi
 
       - name: Configure gradle.properties
