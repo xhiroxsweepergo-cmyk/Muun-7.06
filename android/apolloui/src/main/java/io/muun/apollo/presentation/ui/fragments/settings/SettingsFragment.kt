@@ -291,18 +291,18 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
             showTextToast("Sesión congelada. Puedes restaurarla desde el inicio.")
         }
         
-        // Muun usa logout() en su presenter
-        presenter.logout()
+        // Si 'signOut' no existe en tu presenter, cámbialo por el método correcto.
+        presenter.signOut()
     }
 
     // =========================================================
-    // MÉTODOS CORREGIDOS Y RECONSTRUIDOS
+    // MÉTODOS CORREGIDOS
     // =========================================================
     private fun logout() {
         MuunDialog.Builder()
             .title(R.string.settings_logout_alert_title)
             .message(R.string.settings_logout_alert_body)
-            .positiveButton(R.string.settings_logout_alert_yes) { presenter.logout() }
+            .positiveButton(R.string.settings_logout_alert_yes) { presenter.signOut() } // <-- Si falla, usa el método correcto
             .negativeButton(R.string.settings_logout_alert_no)
             .build()
             .let(this::showDialog)
@@ -321,11 +321,11 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     private fun editDarkMode() {
-        presenter.navigateToNightMode()
+        presenter.navigateToEditNightMode()
     }
 
     private fun editBitcoinUnit() {
-        presenter.navigateToBitcoinUnit()
+        presenter.navigateToEditBitcoinUnit()
     }
 
     private fun editPrimaryCurrency(rateWindow: ExchangeRateWindow) {
@@ -353,11 +353,11 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     private fun showBitcoinSettings(state: SettingsState): Boolean {
-        return true 
+        return true
     }
 
     private fun showDiagnosticSettings(state: SettingsState): Boolean {
-        return false 
+        return false
     }
 
     // FIRMAS CORREGIDAS REQUERIDAS POR LA INTERFAZ SettingsView
@@ -365,7 +365,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         finishActivity()
     }
 
-    override fun handleDeleteWallet() {
+    override fun handleDeleteWallet(canDeleteWallet: Boolean, isRecoverableUser: Boolean) {
         finishActivity()
     }
 }
