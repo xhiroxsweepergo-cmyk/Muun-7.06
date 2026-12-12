@@ -77,10 +77,10 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         binding.settingsDarkMode.setOnClickListener { editDarkMode() }
         binding.settingsBitcoinUnit.setOnClickListener { editBitcoinUnit() }
         
-        // LOS 3 BOTONES DE CUENTA
-        binding.settingsFreezeSession.setOnClickListener { freezeSession() }
-        binding.settingsLogout.setOnClickListener { logout() }
-        binding.settingsDeleteWallet.setOnClickListener { deleteWallet() }
+        // LOS 3 BOTONES DE CUENTA (Con ?. por si son nullables)
+        binding.settingsFreezeSession?.setOnClickListener { freezeSession() }
+        binding.settingsLogout?.setOnClickListener { logout() }
+        binding.settingsDeleteWallet?.setOnClickListener { deleteWallet() }
         
         binding.settingsBitcoin.setOnClickListener { goToBitcoinSettings() }
         binding.settingsLightning.setOnClickListener { goToLightningSettings() }
@@ -238,8 +238,8 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
 
     private fun setUpUnrecoverableUser() {
         binding.recoverySection.visibility = View.GONE
-        binding.settingsLogout.visibility = View.GONE
-        binding.settingsFreezeSession.visibility = View.GONE
+        binding.settingsLogout?.visibility = View.GONE
+        binding.settingsFreezeSession?.visibility = View.GONE
     }
 
     private fun setUpRecoverableUser(user: User) {
@@ -248,9 +248,9 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         } else {
             binding.recoverySection.visibility = View.GONE
         }
-        binding.settingsLogout.visibility = View.VISIBLE
-        binding.settingsDeleteWallet.visibility = View.VISIBLE
-        binding.settingsFreezeSession.visibility = View.VISIBLE
+        binding.settingsLogout?.visibility = View.VISIBLE
+        binding.settingsDeleteWallet?.visibility = View.VISIBLE
+        binding.settingsFreezeSession?.visibility = View.VISIBLE
     }
 
     override fun profilePictureUpdated(userProfile: UserProfile?) {
@@ -279,13 +279,11 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
     }
 
     // =========================================================
-    // ACCIÓN: CONGELAR CUENTA (Corregida para compilar)
+    // ACCIÓN: CONGELAR CUENTA
     // =========================================================
     private fun freezeSession() {
         val user = currentUser
         if (user != null) {
-            // En Muun, el User no tiene 'publicKey' directo. Usamos el id o un hash del email/nombre
-            // para identificarlo de forma única en nuestra lista local.
             val identifier = user.profile.takeIf { it.isPresent }?.get()?.fullName ?: "Cuenta_${System.currentTimeMillis()}"
             val userName = if (user.profile.isPresent) user.profile.get().fullName else "Mi Cuenta Xhirox"
 
@@ -293,9 +291,13 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
             showTextToast("Sesión congelada. Puedes restaurarla desde el inicio.")
         }
         
+        // Llama al método del presenter que cierra la sesión
         presenter.logOut()
     }
 
+    // =========================================================
+    // FUNCIONES RECONSTRUIDAS QUE FALTABAN
+    // =========================================================
     private fun logout() {
         MuunDialog.Builder()
             .title(R.string.settings_logout_alert_title)
@@ -308,5 +310,50 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
 
     private fun deleteWallet() {
         presenter.deleteWallet()
+    }
+
+    private fun editUsername() {
+        presenter.navigateToEditUsername()
+    }
+
+    private fun editPassword() {
+        presenter.navigateToEditPassword()
+    }
+
+    private fun editDarkMode() {
+        presenter.navigateToEditNightMode()
+    }
+
+    private fun editBitcoinUnit() {
+        presenter.navigateToEditBitcoinUnit()
+    }
+
+    private fun editPrimaryCurrency(rateWindow: ExchangeRateWindow) {
+        presenter.navigateToSelectCurrency(rateWindow)
+    }
+
+    private fun goToBitcoinSettings() {
+        presenter.navigateToBitcoinSettings()
+    }
+
+    private fun goToLightningSettings() {
+        presenter.navigateToLightningSettings()
+    }
+
+    private fun goToDiagnosticMode() {
+        presenter.navigateToDiagnosticMode()
+    }
+
+    private fun onPictureChange(uri: Uri) {
+        presenter.updateProfilePicture(uri)
+    }
+
+    private fun getVersionForDisplay(): String {
+        return Globals.INSTANCE.versionName
+    }
+
+    // Este método es requerido por la interfaz SettingsView
+    override fun handleLogout() {
+        finishActivity()
     }
 }
