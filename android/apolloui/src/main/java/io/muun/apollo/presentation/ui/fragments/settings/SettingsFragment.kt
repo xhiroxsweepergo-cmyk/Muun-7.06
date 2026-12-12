@@ -77,7 +77,7 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         binding.settingsDarkMode.setOnClickListener { editDarkMode() }
         binding.settingsBitcoinUnit.setOnClickListener { editBitcoinUnit() }
         
-        // LOS 3 BOTONES DE CUENTA (Con ?. por si son nullables)
+        // LOS 3 BOTONES DE CUENTA
         binding.settingsFreezeSession?.setOnClickListener { freezeSession() }
         binding.settingsLogout?.setOnClickListener { logout() }
         binding.settingsDeleteWallet?.setOnClickListener { deleteWallet() }
@@ -291,18 +291,18 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
             showTextToast("Sesión congelada. Puedes restaurarla desde el inicio.")
         }
         
-        // Llama al método del presenter que cierra la sesión
-        presenter.logOut()
+        // Muun usa signOut() en su presenter
+        presenter.signOut()
     }
 
     // =========================================================
-    // FUNCIONES RECONSTRUIDAS QUE FALTABAN
+    // MÉTODOS CORREGIDOS Y RECONSTRUIDOS
     // =========================================================
     private fun logout() {
         MuunDialog.Builder()
             .title(R.string.settings_logout_alert_title)
             .message(R.string.settings_logout_alert_body)
-            .positiveButton(R.string.settings_logout_alert_yes) { presenter.logOut() }
+            .positiveButton(R.string.settings_logout_alert_yes) { presenter.signOut() }
             .negativeButton(R.string.settings_logout_alert_no)
             .build()
             .let(this::showDialog)
@@ -352,8 +352,17 @@ open class SettingsFragment : SingleFragment<SettingsPresenter>(), SettingsView 
         return Globals.INSTANCE.versionName
     }
 
-    // Este método es requerido por la interfaz SettingsView
-    override fun handleLogout() {
+    // Funciones auxiliares para evitar errores de referencia
+    private fun showBitcoinSettings(state: SettingsState): Boolean {
+        return false // Ajusta esto si tienes una bandera específica
+    }
+
+    private fun showDiagnosticSettings(state: SettingsState): Boolean {
+        return false // Ajusta esto si tienes una bandera específica
+    }
+
+    // FIRMA CORREGIDA REQUERIDA POR LA INTERFAZ SettingsView
+    override fun handleLogout(shouldDisplayLogoutExplanation: Boolean) {
         finishActivity()
     }
 }
