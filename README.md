@@ -1,4 +1,4 @@
-![muun](https://muun.com/images/github-banner-v2.png)
+![XHIROX](https://muun.com/images/github-banner-v2.png)
 
 ## About
 
