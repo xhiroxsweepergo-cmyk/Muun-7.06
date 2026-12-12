@@ -65,30 +65,36 @@ jobs:
           sed -i 's/binding\.settingsEvolucion\.setOnClickListener/binding.settingsEvolucion?.setOnClickListener/' "$FILE"
           grep -n "settingsEvolucion" "$FILE"
 
-      - name: Patch signingConfig to debug and enable v2/v3 for CI
+      - name: Patch build.gradle to fix SigningConfig and enable v2/v3
         run: |
-          # 1. Cambiar la firma de release a debug para que compile en CI
-          sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/' android/apolloui/build.gradle
-          if ! grep -q "signingConfig signingConfigs.debug" android/apolloui/build.gradle; then
-            sed -i '/release {/a\            signingConfig signingConfigs.debug' android/apolloui/build.gradle
+          FILE="android/apolloui/build.gradle"
+          
+          # 1. Cambiar firma de release a debug para CI
+          sed -i 's/signingConfig signingConfigs.release/signingConfig signingConfigs.debug/' "$FILE"
+          
+          # 2. Arreglar cualquier rastro de "v3SigningEnabled" que cause el error
+          sed -i 's/v1SigningEnabled true/enableV1Signing true/g' "$FILE"
+          sed -i 's/v2SigningEnabled true/enableV2Signing true/g' "$FILE"
+          sed -i 's/v3SigningEnabled true/enableV3Signing true/g' "$FILE"
+          
+          # 3. Inyectar las banderas correctas si no existen
+          if grep -q "signingConfigs {" "$FILE"; then
+            if ! grep -q "enableV3Signing" "$FILE"; then
+              sed -i '/signingConfigs {/a\        debug {\n            enableV1Signing true\n            enableV2Signing true\n            enableV3Signing true\n        }' "$FILE"
+            fi
+          else
+            echo "" >> "$FILE"
+            echo "android { signingConfigs { debug { enableV1Signing true; enableV2Signing true; enableV3Signing true } } }" >> "$FILE"
           fi
           
-          # 2. Habilitar firmas v1, v2 y v3 (Soluciona vulnerabilidad Janus CVE-2017-13156)
-          if grep -q "signingConfigs {" android/apolloui/build.gradle; then
-            sed -i '/signingConfigs {/a\            debug {\n                v1SigningEnabled true\n                v2SigningEnabled true\n                v3SigningEnabled true\n            }' android/apolloui/build.gradle
-          else
-            echo "" >> android/apolloui/build.gradle
-            echo "android { signingConfigs { debug { v1SigningEnabled true; v2SigningEnabled true; v3SigningEnabled true } } }" >> android/apolloui/build.gradle
-          fi
+          echo "--- Verificando cambios en build.gradle ---"
+          grep -n "Signing" "$FILE" | head -n 20
 
       - name: Configure gradle.properties
         run: |
           cat > gradle.properties <<EOF
           android.useAndroidX=true
           android.enableJetifier=true
-          # AGP 8.x activa por defecto nonFinalResIds y nonTransitiveRClass, que
-          # rompen el código Java de Muun (switch sobre R.id.*, R.attr de Material).
-          # Estas dos líneas restauran el comportamiento de AGP 7.x.
           android.nonFinalResIds=false
           android.nonTransitiveRClass=false
           kapt.workers.isolation=process
