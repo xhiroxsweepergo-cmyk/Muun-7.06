@@ -223,7 +223,7 @@
         </LinearLayout>
 
         <!-- ========================================================= -->
-        <!-- OPCIÓN 1: CONGELAR CUENTA (Agregado correctamente aquí)   -->
+        <!-- OPCIÓN 1: CONGELAR CUENTA (Color corregido)               -->
         <!-- ========================================================= -->
         <LinearLayout
                 android:id="@+id/settings_freeze_session"
@@ -241,7 +241,7 @@
                     android:layout_marginTop="20dp"
                     android:layout_marginStart="16dp"
                     android:layout_marginBottom="16dp"
-                    android:textColor="@color/muunBlue"
+                    android:textColor="#007AFF" 
                     android:textSize="@dimen/muun_text_size_body"
                     android:text="Congelar cuenta" />
 
@@ -304,4 +304,4 @@
 
     </LinearLayout>
 
-</androidx.core.widget.NestedScrollView>
+</androidx.core.widget.NScrollView>
