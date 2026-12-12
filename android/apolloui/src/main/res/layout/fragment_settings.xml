@@ -304,4 +304,4 @@
 
     </LinearLayout>
 
-</androidx.core.widget.NScrollView>
+</androidx.core.widget.NestedScrollView>
